@@ -18,8 +18,9 @@ const r2 = new S3Client({
   },
 });
 
-async function uploadImage(buffer) {
-  const key = `places/${randomUUID()}.jpg`;
+// Завантаження зображення в R2
+async function uploadImage(buffer, folder = "places") {
+  const key = `${folder}/${randomUUID()}.jpg`;
 
   await r2.send(
     new PutObjectCommand({
@@ -37,6 +38,7 @@ async function uploadImage(buffer) {
   };
 }
 
+// Видалення зображення з R2 за URL
 async function deleteImageByUrl(url) {
   if (!publicUrl || !url?.startsWith(`${publicUrl}/`)) {
     return false;

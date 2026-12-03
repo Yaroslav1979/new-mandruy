@@ -1,14 +1,13 @@
-
 <template>
-  <img :src="pencilIcon" alt="Редагувати" class='edit' />
+  <img :src="pencilIcon" alt="Редагувати" class="edit" />
 </template>
 
 <script setup>
-import pencilIcon from '../../assets/svg/pencilEdit.svg';
+import pencilIcon from "../../assets/svg/pencilEdit.svg";
 </script>
 
 <style scoped>
-.edit{
+.edit {
   width: 20px;
   height: auto;
   cursor: pointer;

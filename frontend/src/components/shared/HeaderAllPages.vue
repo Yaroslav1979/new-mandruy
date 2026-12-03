@@ -61,7 +61,14 @@
       <!-- Аватар авторизованого користувача -->
       <div v-if="isAuthenticated" class="header-top__user">
         <div class="header-top__avatar-circle" @click="showProfileModal = true">
-          {{ userInitial }}
+          <img
+            v-if="user?.avatar"
+            :src="user.avatar"
+            alt="Аватар користувача"
+          />
+          <span v-else>
+            {{ userInitial }}
+          </span>
         </div>
 
         <ProfileModal
@@ -356,6 +363,17 @@ export default {
 // Мобільне меню
 .header-top__mobile-menu {
   display: none;
+}
+// стилі для аватара в шапці:
+.header-top__avatar-circle {
+  overflow: hidden;
+}
+
+.header-top__avatar-circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
 }
 
 // =====================================

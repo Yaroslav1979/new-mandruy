@@ -21,6 +21,7 @@ type AuthContextType = {
   user: UserType | null;
   login: (token: string) => Promise<void>;
   logout: () => Promise<void>;
+  updateUser: (updates: Partial<UserType>) => void;
   loading: boolean;
 };
 
@@ -29,6 +30,7 @@ const AuthContext = createContext<AuthContextType>({
   user: null,
   login: async () => {},
   logout: async () => {},
+  updateUser: () => {},
   loading: true,
 });
 
@@ -36,6 +38,11 @@ export const AuthProvider = ({ children }: any) => {
   const [token, setToken] = useState<string | null>(null);
   const [user, setUser] = useState<UserType | null>(null);
   const [loading, setLoading] = useState(true);
+
+  // Оновлення даних користувача в контексті
+  const updateUser = useCallback((updates: Partial<UserType>) => {
+    setUser((prevUser) => (prevUser ? { ...prevUser, ...updates } : null));
+  }, []);
 
   const logout = useCallback(async () => {
     await AsyncStorage.removeItem("token");
@@ -95,7 +102,16 @@ export const AuthProvider = ({ children }: any) => {
   }, [fetchUser]);
 
   return (
-    <AuthContext.Provider value={{ token, user, login, logout, loading }}>
+    <AuthContext.Provider
+      value={{
+        token,
+        user,
+        login,
+        logout,
+        updateUser,
+        loading,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

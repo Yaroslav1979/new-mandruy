@@ -6,6 +6,7 @@ import {
   resetPassword,
   changeName,
   changePassword,
+  changeAvatar,
 } from "../../services/auth.service";
 import axios from "../../utils/axios";
 
@@ -25,7 +26,7 @@ export default {
 
   mutations: {
     setUserData(state, user) {
-      state.user = user;
+      state.user = state.user ? { ...state.user, ...user } : user;
     },
     setToken(state, token) {
       state.token = token;
@@ -120,6 +121,19 @@ export default {
         return data;
       } catch (error) {
         console.error("Помилка при зміні пароля:", error);
+        throw error;
+      }
+    },
+
+    async changeAvatar({ commit }, formData) {
+      try {
+        const { data } = await changeAvatar(formData);
+
+        commit("setUserData", data.user);
+
+        return data;
+      } catch (error) {
+        console.error("Помилка зміни аватара:", error);
         throw error;
       }
     },

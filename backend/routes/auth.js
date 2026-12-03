@@ -13,6 +13,49 @@ const {
   requireAdmin,
 } = require("../middleware/auth.js");
 
+const multer = require("multer");
+const sharp = require("sharp");
+
+const {
+  uploadImage,
+  deleteImageByUrl,
+} = require("../services/imageStorage.js");
+
+const avatarUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 5 * 1024 * 1024, // 5 МБ
+  },
+  fileFilter: (req, file, cb) => {
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.mimetype)) {
+      return cb(new Error("Дозволені формати: JPEG, PNG, WEBP"));
+    }
+
+    cb(null, true);
+  },
+});
+
+const uploadAvatar = (req, res, next) => {
+  avatarUpload.single("avatar")(req, res, (err) => {
+    if (err instanceof multer.MulterError) {
+      return res.status(err.code === "LIMIT_FILE_SIZE" ? 413 : 400).json({
+        message:
+          err.code === "LIMIT_FILE_SIZE"
+            ? "Розмір фотографії не повинен перевищувати 5 МБ"
+            : "Помилка завантаження фотографії",
+      });
+    }
+
+    if (err) {
+      return res.status(400).json({
+        message: err.message || "Некоректний файл",
+      });
+    }
+
+    next();
+  });
+};
+
 //---------------------------------------------------------------------
 // Налаштування nodemailer
 
@@ -225,6 +268,7 @@ router.post("/confirm-email", async (req, res) => {
         name: user.name,
         email: user.email,
         role: user.role,
+        avatar: user.avatar,
       },
     });
   } catch (err) {
@@ -283,6 +327,7 @@ router.post("/login", async (req, res) => {
         name: user.name,
         email: user.email,
         role: user.role,
+        avatar: user.avatar,
       },
     });
   } catch (err) {
@@ -536,6 +581,94 @@ router.get("/admin/users", verifyToken, requireAdmin, async (req, res) => {
     });
   }
 });
+
+//---------------------------------------------------------------------
+
+router.patch(
+  "/change-avatar",
+  verifyToken,
+  requireNotBlocked,
+  uploadAvatar,
+  async (req, res) => {
+    let uploadedImage = null;
+
+    try {
+      if (!req.file) {
+        return res.status(400).json({
+          message: "Оберіть фотографію",
+        });
+      }
+
+      const user = await User.findById(req.user.id);
+
+      if (!user) {
+        return res.status(404).json({
+          message: "Користувача не знайдено",
+        });
+      }
+
+      // Обробка фотографії:
+      // автоматична орієнтація, обрізання та стиснення
+      const processedImage = await sharp(req.file.buffer)
+        .rotate()
+        .resize(512, 512, {
+          fit: "cover",
+          position: "centre",
+        })
+        .jpeg({
+          quality: 85,
+        })
+        .toBuffer();
+
+      // Завантаження нового аватара в Cloudflare R2
+      uploadedImage = await uploadImage(processedImage, "avatars");
+
+      const oldAvatar = user.avatar;
+
+      // Збереження нового URL у MongoDB
+      user.avatar = uploadedImage.url;
+      await user.save();
+
+      // Видаляємо попереднє фото після успішного збереження
+      if (oldAvatar && oldAvatar !== uploadedImage.url) {
+        try {
+          await deleteImageByUrl(oldAvatar);
+        } catch (deleteError) {
+          console.error("Не вдалося видалити старий аватар:", deleteError);
+        }
+      }
+
+      return res.json({
+        message: "Аватар успішно змінено",
+        user: {
+          _id: user._id,
+          name: user.name,
+          email: user.email,
+          role: user.role,
+          avatar: user.avatar,
+          isBlocked: user.isBlocked,
+        },
+      });
+    } catch (err) {
+      console.error("Помилка зміни аватара:", err);
+
+      // Якщо нове зображення завантажилося,
+      // але збереження користувача завершилося помилкою,
+      // видаляємо завантажений файл
+      if (uploadedImage?.url) {
+        try {
+          await deleteImageByUrl(uploadedImage.url);
+        } catch (deleteError) {
+          console.error("Помилка видалення нового аватара:", deleteError);
+        }
+      }
+
+      return res.status(500).json({
+        message: "Не вдалося змінити аватар",
+      });
+    }
+  },
+);
 
 //---------------------------------------------------------------------
 

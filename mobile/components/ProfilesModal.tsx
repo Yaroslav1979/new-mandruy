@@ -8,6 +8,7 @@ import {
   Modal,
   TextInput,
   useWindowDimensions,
+  ActivityIndicator,
 } from "react-native";
 import { useAuth } from "@/context/AuthContext";
 import { useState } from "react";
@@ -21,7 +22,7 @@ type Props = {
 };
 
 export function ProfilesModal({ visible, setVisible }: Props) {
-  const { user, logout, token } = useAuth();
+  const { user, logout, token, updateUser } = useAuth();
   const userInitial = user?.name?.[0]?.toUpperCase() || "";
 
   const { width, height } = useWindowDimensions();
@@ -38,12 +39,16 @@ export function ProfilesModal({ visible, setVisible }: Props) {
 
   const [avatar, setAvatar] = useState<string | null>(null);
 
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+
   // Вихід з акаунта
   const handleLogout = async () => {
     await logout();
     setVisible(false);
     router.replace("/");
   };
+
+  // Вибір аватара
 
   // Вибір аватара
   const pickAvatar = async () => {
@@ -62,6 +67,71 @@ export function ProfilesModal({ visible, setVisible }: Props) {
     if (!result.canceled) {
       const image = result.assets[0].uri;
       setAvatar(image);
+    }
+  };
+
+  // Завантаження аватара на сервер
+  const uploadAvatar = async () => {
+    if (!avatar || !token) return;
+
+    try {
+      setUploadingAvatar(true);
+
+      const filename = avatar.split("/").pop() || "avatar.jpg";
+      const extension = filename.split(".").pop()?.toLowerCase();
+
+      const mimeType =
+        extension === "png"
+          ? "image/png"
+          : extension === "webp"
+          ? "image/webp"
+          : "image/jpeg";
+
+      const formData = new FormData();
+
+      formData.append("avatar", {
+        uri: avatar,
+        name: filename,
+        type: mimeType,
+      } as any);
+
+      const res = await fetch(`${API_URL}/api/users/change-avatar`, {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        body: formData,
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.message || "Не вдалося змінити аватар");
+      }
+
+      // Оновлюємо аватар у глобальному контексті
+      const updatedUser = data.user ?? data;
+
+      if (updatedUser.avatar) {
+        updateUser({
+          avatar: updatedUser.avatar,
+        });
+      } else {
+        throw new Error("Сервер не повернув адресу нового аватара");
+      }
+
+      setAvatar(null);
+      setAvatarModal(false);
+
+      alert("Аватар успішно змінено");
+    } catch (error) {
+      console.log("AVATAR UPLOAD ERROR:", error);
+
+      alert(
+        error instanceof Error ? error.message : "Помилка завантаження аватара",
+      );
+    } finally {
+      setUploadingAvatar(false);
     }
   };
 
@@ -194,7 +264,12 @@ export function ProfilesModal({ visible, setVisible }: Props) {
           transparent
           animationType="slide"
           supportedOrientations={["portrait", "landscape"]}
-          onRequestClose={() => setAvatarModal(false)}
+          onRequestClose={() => {
+            if (!uploadingAvatar) {
+              setAvatarModal(false);
+              setAvatar(null);
+            }
+          }}
         >
           <View style={styles.modalOverlay}>
             <View
@@ -203,19 +278,46 @@ export function ProfilesModal({ visible, setVisible }: Props) {
                 isLandscape && styles.modalContentLandscape,
               ]}
             >
-              <CloseButton onPress={() => setAvatarModal(false)} />
+              <CloseButton
+                onPress={() => {
+                  if (!uploadingAvatar) {
+                    setAvatarModal(false);
+                    setAvatar(null);
+                  }
+                }}
+              />
 
               {avatar ? (
                 <Image source={{ uri: avatar }} style={styles.avatarBig} />
+              ) : user?.avatar ? (
+                <Image source={{ uri: user.avatar }} style={styles.avatarBig} />
               ) : (
                 <View style={styles.avatarCircle}>
                   <Text style={styles.avatarLetter}>{userInitial}</Text>
                 </View>
               )}
 
-              <Pressable style={styles.button} onPress={pickAvatar}>
+              <Pressable
+                style={styles.button}
+                onPress={pickAvatar}
+                disabled={uploadingAvatar}
+              >
                 <Text style={styles.textBtn}>Вибрати фото</Text>
               </Pressable>
+
+              {avatar && (
+                <Pressable
+                  style={[styles.button, uploadingAvatar && { opacity: 0.6 }]}
+                  onPress={uploadAvatar}
+                  disabled={uploadingAvatar}
+                >
+                  {uploadingAvatar ? (
+                    <ActivityIndicator color="#fff" />
+                  ) : (
+                    <Text style={styles.textBtn}>Зберегти аватар</Text>
+                  )}
+                </Pressable>
+              )}
             </View>
           </View>
         </Modal>
