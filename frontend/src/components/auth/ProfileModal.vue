@@ -4,7 +4,14 @@
       <div class="profile-modal" @click.stop>
         <Title class="profile-modal__title">
           <div class="header-top__avatar-circle">
-            {{ userInitial }}
+            <img
+              v-if="user?.avatar"
+              :src="user.avatar"
+              alt="Аватар користувача"
+            />
+            <span v-else>
+              {{ userInitial }}
+            </span>
           </div>
 
           <div class="profile-modal__user-info">
@@ -14,6 +21,11 @@
             </p>
           </div>
         </Title>
+
+        <div class="profile-item">
+          <span>Змінити аватар</span>
+          <EditIcon @click="showEditAvatarModal = true" />
+        </div>
 
         <div class="profile-item">
           <span>Змінити ім'я/нікнейм</span>
@@ -38,6 +50,12 @@
         </button>
 
         <button class="close-btn" @click="$emit('close')">×</button>
+
+        <EditAvatarModal
+          v-if="showEditAvatarModal"
+          @close="showEditAvatarModal = false"
+          @success="showSuccess('Аватар змінено успішно')"
+        />
 
         <EditNameModal
           v-if="showEditNameModal"
@@ -75,9 +93,10 @@
 <script>
 import Title from "../shared/MainTitle.vue";
 import Container from "./AuthContainer.vue";
-import EditIcon from "./EditIcon.vue";
+import EditAvatarModal from "./EditAvatarModal.vue";
 import EditNameModal from "./EditNameModal.vue";
 import EditPasswordModal from "./EditPasswordModal.vue";
+import EditIcon from "./EditIcon.vue";
 import SuccessModal from "../shared/SuccessModal.vue";
 
 import MyPlacesModal from "../profile/MyPlacesModal.vue";
@@ -91,9 +110,10 @@ export default {
   emits: ["close", "logout", "edit-place"],
 
   components: {
-    EditIcon,
+    EditAvatarModal,
     EditNameModal,
     EditPasswordModal,
+    EditIcon,
     SuccessModal,
     MyPlacesModal,
     FavoritesModal,
@@ -103,6 +123,7 @@ export default {
 
   data() {
     return {
+      showEditAvatarModal: false,
       showEditNameModal: false,
       showEditPasswordModal: false,
       showMyPlacesModal: false,
@@ -126,8 +147,11 @@ export default {
 
     showSuccess(message) {
       this.successMessage = message;
+
+      this.showEditAvatarModal = false;
       this.showEditNameModal = false;
       this.showEditPasswordModal = false;
+
       this.showSuccessModal = true;
     },
 
@@ -254,6 +278,17 @@ export default {
 
 .close-btn:hover {
   font-weight: bold;
+}
+
+.header-top__avatar-circle {
+  overflow: hidden;
+}
+
+.header-top__avatar-circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
 }
 
 /* Планшети */

@@ -13,6 +13,10 @@ module.exports = {
   },
   globals: {
     google: "readonly", // <-- вказуємо, що google це глобальна змінна
+    defineProps: "readonly",
+    defineEmits: "readonly",
+    defineExpose: "readonly",
+    withDefaults: "readonly",
   },
   extends: ["plugin:vue/vue3-recommended", "eslint:recommended"],
   rules: {
