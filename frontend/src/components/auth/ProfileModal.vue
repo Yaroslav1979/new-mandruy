@@ -45,6 +45,10 @@
           <span>Обрані</span>
         </div>
 
+        <div class="profile-item" @click="showHistoryModal = true">
+          <span>Історія активності</span>
+        </div>
+
         <button class="logout-btn" @click="logoutAndClose">
           Вихід з акаунту
         </button>
@@ -80,6 +84,11 @@
           @close="showFavoritesModal = false"
         />
 
+        <HistoryModal
+          v-if="showHistoryModal"
+          @close="showHistoryModal = false"
+        />
+
         <SuccessModal
           v-if="showSuccessModal"
           :message="successMessage"
@@ -101,6 +110,7 @@ import SuccessModal from "../shared/SuccessModal.vue";
 
 import MyPlacesModal from "../profile/MyPlacesModal.vue";
 import FavoritesModal from "../profile/FavoritesModal.vue";
+import HistoryModal from "../profile/HistoryModal.vue";
 
 export default {
   name: "ProfileModal",
@@ -117,6 +127,7 @@ export default {
     SuccessModal,
     MyPlacesModal,
     FavoritesModal,
+    HistoryModal,
     Title,
     Container,
   },
@@ -128,6 +139,7 @@ export default {
       showEditPasswordModal: false,
       showMyPlacesModal: false,
       showFavoritesModal: false,
+      showHistoryModal: false,
       showSuccessModal: false,
       successMessage: "",
     };

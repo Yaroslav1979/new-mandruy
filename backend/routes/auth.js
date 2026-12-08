@@ -2,6 +2,7 @@ const express = require("express");
 const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User.js");
+const Activity = require("../models/Activity.js");
 const mongoose = require("mongoose");
 const router = express.Router();
 const nodemailer = require("nodemailer");
@@ -66,6 +67,55 @@ const transporter = nodemailer.createTransport({
     pass: process.env.EMAIL_PASSWORD,
   },
 });
+//---------------------------------------------------------------------
+//---------------------------------------------------------------------
+// Допоміжні функції історії користувача
+
+// Визначення типу пристрою
+const getDeviceType = (req) => {
+  const customDevice = req.get("X-Device-Type");
+
+  if (customDevice === "mobile" || customDevice === "desktop") {
+    return customDevice;
+  }
+
+  const ua = req.get("user-agent") || "";
+
+  if (/iPhone|iPad|iPod|Android|Mobile|Windows Phone/i.test(ua)) {
+    return "mobile";
+  }
+
+  return "desktop";
+};
+
+//---------------------------------------------------------------------
+// Запис події в історію
+const recordActivity = async ({ userId, type, message, device = null }) => {
+  try {
+    console.log("[ACTIVITY CREATE ATTEMPT]", {
+      type,
+      userId: String(userId),
+      pid: process.pid,
+      time: new Date().toISOString(),
+      stack: new Error().stack,
+    });
+
+    const activity = await Activity.create({
+      userId,
+      type,
+      message,
+      device,
+    });
+
+    console.log("[ACTIVITY CREATED]", {
+      type,
+      activityId: activity._id.toString(),
+      pid: process.pid,
+    });
+  } catch (error) {
+    console.error("Помилка запису історії:", error);
+  }
+};
 
 //---------------------------------------------------------------------
 // Перевірка адміністративного доступу
@@ -256,6 +306,12 @@ router.post("/confirm-email", async (req, res) => {
     user.emailConfirmExpires = undefined;
     await user.save();
 
+    await recordActivity({
+      userId: user._id,
+      type: "REGISTER",
+      message: "Ви зареєструвалися в Mandruy",
+    });
+
     const jwtToken = jwt.sign({ id: user._id }, process.env.SECRET_KEY, {
       expiresIn: "1h",
     });
@@ -318,6 +374,18 @@ router.post("/login", async (req, res) => {
 
     const token = jwt.sign({ id: user._id }, process.env.SECRET_KEY, {
       expiresIn: "1h",
+    });
+
+    const device = getDeviceType(req);
+
+    await recordActivity({
+      userId: user._id,
+      type: "LOGIN",
+      message:
+        device === "mobile"
+          ? "Ви увійшли в акаунт з мобільного пристрою"
+          : "Ви увійшли в акаунт",
+      device,
     });
 
     return res.json({
@@ -417,6 +485,12 @@ router.post("/reset-password/:token", async (req, res) => {
     user.resetPasswordExpires = undefined;
     await user.save();
 
+    await recordActivity({
+      userId: user._id,
+      type: "PASSWORD_CHANGE",
+      message: "Ви змінили пароль",
+    });
+
     return res.json({
       message: "Пароль успішно змінено",
     });
@@ -472,6 +546,12 @@ router.patch(
       user.isNameConfirmed = false;
       await user.save();
 
+      await recordActivity({
+        userId: user._id,
+        type: "NAME_CHANGE",
+        message: `Ви змінили імʼя користувача на "${normalizedName}"`,
+      });
+
       return res.json({
         message: "Ім'я змінено",
         user: {
@@ -525,6 +605,12 @@ router.patch(
 
       user.password = newPassword;
       await user.save();
+
+      await recordActivity({
+        userId: user._id,
+        type: "PASSWORD_CHANGE",
+        message: "Ви змінили пароль",
+      });
 
       return res.json({
         message: "Пароль успішно змінено",
@@ -583,7 +669,7 @@ router.get("/admin/users", verifyToken, requireAdmin, async (req, res) => {
 });
 
 //---------------------------------------------------------------------
-
+// Зміна аватара — лише для незаблокованого користувача
 router.patch(
   "/change-avatar",
   verifyToken,
@@ -629,6 +715,12 @@ router.patch(
       user.avatar = uploadedImage.url;
       await user.save();
 
+      await recordActivity({
+        userId: user._id,
+        type: "AVATAR_CHANGE",
+        message: "Ви змінили аватар",
+      });
+
       // Видаляємо попереднє фото після успішного збереження
       if (oldAvatar && oldAvatar !== uploadedImage.url) {
         try {
@@ -669,7 +761,75 @@ router.patch(
     }
   },
 );
+//---------------------------------------------------------------------
 
+// Вихід з акаунта
+
+router.post("/logout", verifyToken, async (req, res) => {
+  try {
+    const device = getDeviceType(req);
+
+    await recordActivity({
+      userId: req.user.id,
+      type: "LOGOUT",
+      message:
+        device === "mobile"
+          ? "Ви вийшли з акаунта з мобільного пристрою"
+          : "Ви вийшли з акаунта",
+      device,
+    });
+
+    return res.json({
+      message: "Ви успішно вийшли з акаунта",
+    });
+  } catch (err) {
+    console.error("Помилка виходу з акаунта:", err);
+
+    return res.status(500).json({
+      message: "Помилка сервера",
+    });
+  }
+});
+
+//---------------------------------------------------------------------
+
+// Отримання історії поточного користувача
+
+router.get("/activity", verifyToken, async (req, res) => {
+  try {
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(
+      50,
+      Math.max(1, parseInt(req.query.limit, 10) || 20),
+    );
+
+    const skip = (page - 1) * limit;
+
+    const [activities, total] = await Promise.all([
+      Activity.find({ userId: req.user.id })
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+
+      Activity.countDocuments({ userId: req.user.id }),
+    ]);
+
+    return res.json({
+      activities,
+      currentPage: page,
+      totalPages: Math.ceil(total / limit),
+      total,
+      hasMore: skip + activities.length < total,
+    });
+  } catch (err) {
+    console.error("Помилка отримання історії:", err);
+
+    return res.status(500).json({
+      message: "Не вдалося завантажити історію",
+    });
+  }
+});
 //---------------------------------------------------------------------
 
 module.exports = router;

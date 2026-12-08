@@ -8,6 +8,7 @@ const multer = require("multer");
 const Place = require("../models/Place");
 const Review = require("../models/Review");
 const Favorite = require("../models/Favorite");
+const Activity = require("../models/Activity");
 
 const sharp = require("sharp");
 
@@ -172,6 +173,33 @@ const getUserId = (req) => {
   return req.user?.id?.toString() || "";
 };
 
+// Запис події в історію користувача
+const recordActivity = async ({ userId, type, message }) => {
+  try {
+    console.log("[ACTIVITY CREATE ATTEMPT]", {
+      type,
+      userId: String(userId),
+      pid: process.pid,
+      time: new Date().toISOString(),
+      stack: new Error().stack,
+    });
+    await Activity.create({
+      userId,
+      type,
+      message,
+    });
+
+    console.log("[ACTIVITY CREATED]", {
+      type,
+      activityId: activity._id.toString(),
+      pid: process.pid,
+    });
+  } catch (error) {
+    // Помилка запису історії не повинна ламати основну дію
+    console.error("Помилка запису історії:", error);
+  }
+};
+
 // =====================================================
 // 1. СТВОРЕННЯ МІСЦЯ
 
@@ -198,6 +226,12 @@ router.post(
       });
 
       await place.save();
+
+      await recordActivity({
+        userId: req.user.id,
+        type: "PLACE_CREATE",
+        message: `Ви надіслали нове місце "${place.title}" адміністратору на погодження`,
+      });
 
       return res.status(201).json({
         message:
@@ -326,6 +360,12 @@ router.post(
 
       await place.save();
 
+      await recordActivity({
+        userId: req.user.id,
+        type: "REVIEW_CREATE",
+        message: `Ви залишили відгук до місця "${place.title}"`,
+      });
+
       return res.status(201).json(review);
     } catch (error) {
       console.error("Помилка створення відгуку:", error);
@@ -447,6 +487,14 @@ router.patch(
         await place.save();
       }
 
+      await recordActivity({
+        userId: req.user.id,
+        type: "REVIEW_EDIT",
+        message: `Ви відредагували свій відгук до місця "${
+          place?.title || "невідоме місце"
+        }"`,
+      });
+
       return res.json({
         message: "Відгук успішно оновлено",
         review,
@@ -499,9 +547,6 @@ router.delete("/:placeId/reviews/:reviewId", verifyToken, async (req, res) => {
       isAdmin,
     });
 
-    // const isAdmin = req.user.role === "admin";
-    // const isOwner = review.userId.toString() === req.user.id;
-
     if (!isAdmin && !isOwner) {
       return res.status(403).json({
         message: "Немає прав на видалення цього відгуку",
@@ -509,6 +554,18 @@ router.delete("/:placeId/reviews/:reviewId", verifyToken, async (req, res) => {
     }
 
     await Review.findByIdAndDelete(reviewId);
+
+    if (isOwner) {
+      const place = await Place.findById(placeId);
+
+      await recordActivity({
+        userId: req.user.id,
+        type: "REVIEW_DELETE",
+        message: place
+          ? `Ви видалили свій відгук до місця "${place.title}"`
+          : "Ви видалили свій відгук",
+      });
+    }
 
     const [remainingReviews, place] = await Promise.all([
       Review.find({ placeId }),
@@ -616,6 +673,11 @@ router.post(
         });
       }
 
+      const alreadyFavorite = await Favorite.findOne({
+        userId: req.user.id,
+        placeId,
+      });
+
       await Favorite.findOneAndUpdate(
         {
           userId: req.user.id,
@@ -633,6 +695,14 @@ router.post(
           setDefaultsOnInsert: true,
         },
       );
+
+      if (!alreadyFavorite) {
+        await recordActivity({
+          userId: req.user.id,
+          type: "FAVORITE_ADD",
+          message: `Ви додали місце "${place.title}" в обране`,
+        });
+      }
 
       return res.json({
         message: "Місце додано в обране",
@@ -665,10 +735,22 @@ router.delete(
         });
       }
 
-      await Favorite.findOneAndDelete({
+      const deletedFavorite = await Favorite.findOneAndDelete({
         userId: req.user.id,
         placeId,
       });
+
+      if (deletedFavorite) {
+        const place = await Place.findById(placeId);
+
+        await recordActivity({
+          userId: req.user.id,
+          type: "FAVORITE_REMOVE",
+          message: place
+            ? `Ви видалили місце "${place.title}" з обраного`
+            : "Ви видалили місце з обраного",
+        });
+      }
 
       return res.json({
         message: "Місце видалено з обраного",
@@ -758,6 +840,12 @@ router.patch(
       place.imgUrls = newImgUrls;
 
       await place.save();
+
+      await recordActivity({
+        userId: req.user.id,
+        type: "PLACE_EDIT",
+        message: `Ви відредагували неопубліковане місце "${place.title}"`,
+      });
 
       const removedUrls = oldImgUrls.filter((url) => !newImgUrls.includes(url));
 
@@ -864,6 +952,12 @@ router.post(
 
       await place.save();
 
+      await recordActivity({
+        userId: req.user.id,
+        type: "PLACE_EDIT",
+        message: `Ви надіслали зміни місця "${place.title}" адміністратору на погодження`,
+      });
+
       const removedUrls = previousProposalImages.filter(
         (url) => !newImgUrls.includes(url) && !place.imgUrls.includes(url),
       );
@@ -952,6 +1046,12 @@ router.patch(
       place.pendingChanges = undefined;
 
       await place.save();
+
+      await recordActivity({
+        userId: place.createdBy,
+        type: "PLACE_CHANGES_PUBLISHED",
+        message: `Адміністратор опублікував зміни до вашого місця "${place.title}"`,
+      });
 
       const removedUrls = oldImgUrls.filter(
         (url) => !place.imgUrls.includes(url),
@@ -1050,26 +1150,30 @@ router.patch("/:id", verifyToken, requireAdmin, async (req, res) => {
       });
     }
 
-    const updated = await Place.findByIdAndUpdate(
-      id,
-      {
-        $set: {
-          isApproved: req.body.isApproved,
-        },
-      },
-      {
-        new: true,
-        runValidators: true,
-      },
-    );
+    const place = await Place.findById(id);
 
-    if (!updated) {
+    if (!place) {
       return res.status(404).json({
         message: "Місце не знайдено",
       });
     }
 
-    return res.json(updated);
+    const wasApproved = place.isApproved;
+
+    place.isApproved = req.body.isApproved;
+
+    await place.save();
+
+    // Записуємо активність лише під час першої публікації
+    if (!wasApproved && place.isApproved && place.createdBy) {
+      await recordActivity({
+        userId: place.createdBy,
+        type: "PLACE_PUBLISHED",
+        message: `Ваше місце "${place.title}" опубліковане на сайті`,
+      });
+    }
+
+    return res.json(place);
   } catch (error) {
     console.error("Помилка при оновленні місця:", error);
 
@@ -1116,6 +1220,14 @@ router.delete("/:id", verifyToken, async (req, res) => {
 
     // Видаляємо саме місце
     await Place.findByIdAndDelete(id);
+
+    if (isOwner && !isAdmin) {
+      await recordActivity({
+        userId: req.user.id,
+        type: "PLACE_DELETE",
+        message: `Ви видалили своє місце "${place.title}"`,
+      });
+    }
 
     // Видаляємо пов'язані записи
     const cleanupResults = await Promise.allSettled([

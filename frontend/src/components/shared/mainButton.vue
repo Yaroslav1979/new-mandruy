@@ -3,12 +3,13 @@
     v-bind="attrs"
     :type="type"
     :class="['btn', { 'btn--outlined': outlined }]"
-    @click="$emit('click')"
-    :disabled="loading"
+    :disabled="loading || disabled"
+    @click="handleClick"
   >
     <div class="btn__inner">
       <CircleLoader v-if="loading" width="24" height="24" class="btn__loader" />
-      <span v-if="!loading" class="btn__content">
+
+      <span v-else class="btn__content">
         <slot></slot>
       </span>
     </div>
@@ -20,9 +21,11 @@ import CircleLoader from "../loaders/CircleLoader.vue";
 
 export default {
   name: "MainButton",
+
   components: {
     CircleLoader,
   },
+
   props: {
     type: {
       type: String,
@@ -36,11 +39,29 @@ export default {
       type: Boolean,
       default: false,
     },
+    disabled: {
+      type: Boolean,
+      default: false,
+    },
   },
+
   inheritAttrs: false,
+
+  emits: ["click"],
+
   computed: {
     attrs() {
-      return this.$attrs;
+      return Object.fromEntries(
+        Object.entries(this.$attrs).filter(([key]) => key !== "onClick"),
+      );
+    },
+  },
+
+  methods: {
+    handleClick(event) {
+      if (this.loading || this.disabled) return;
+
+      this.$emit("click", event);
     },
   },
 };
@@ -55,15 +76,18 @@ export default {
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  // min-width: 150px;
-  // padding: 10px 20px;
   font-size: 16px;
   transition: all 0.2s ease;
   border-radius: 6px;
 
-  &:hover {
+  &:hover:not(:disabled) {
     cursor: pointer;
     opacity: 0.8;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
   }
 
   &--outlined {

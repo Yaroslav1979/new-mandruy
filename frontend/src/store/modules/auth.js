@@ -7,6 +7,7 @@ import {
   changeName,
   changePassword,
   changeAvatar,
+  logoutUser,
 } from "../../services/auth.service";
 import axios from "../../utils/axios";
 
@@ -69,8 +70,16 @@ export default {
       commit("setToken", data.token);
     },
 
-    logout({ commit }) {
-      commit("logout");
+    async logout({ commit }) {
+      try {
+        // Спочатку повідомляємо сервер про вихід
+        await logoutUser();
+      } catch (error) {
+        console.error("Помилка запису виходу з акаунту:", error);
+      } finally {
+        // У будь-якому разі очищаємо локальну авторизацію
+        commit("logout");
+      }
     },
 
     async fetchUser({ commit, state }) {
