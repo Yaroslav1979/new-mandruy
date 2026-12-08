@@ -24,3 +24,5 @@ export const changePassword = (payload) =>
 
 export const changeAvatar = (formData) =>
   axios.patch("/users/change-avatar", formData);
+
+export const logoutUser = () => axios.post("/users/logout");

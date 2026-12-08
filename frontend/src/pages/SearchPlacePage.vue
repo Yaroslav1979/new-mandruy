@@ -20,7 +20,13 @@
 
         <template v-else>
           <div class="success-message">
-            <p>Місце успішно додано!</p>
+            <p>
+              {{
+                editingPlace
+                  ? "Зміни успішно збережено!"
+                  : "Місце успішно надіслано адміністратору на погодження. Очікуйте на повідомлення про результат"
+              }}
+            </p>
             <button @click="closeModal">Добре</button>
           </div>
         </template>
@@ -329,8 +335,13 @@ export default {
     // ДОДАВАННЯ МІСЦЯ
     // =========================
 
-    handleNewPlace(newPlace) {
-      this.places.unshift(newPlace);
+    handleNewPlace(response) {
+      const newPlace = response.place || response;
+
+      if (newPlace?._id) {
+        this.places.unshift(newPlace);
+      }
+
       this.isSuccess = true;
     },
 
