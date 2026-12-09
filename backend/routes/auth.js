@@ -92,13 +92,13 @@ const getDeviceType = (req) => {
 // Запис події в історію
 const recordActivity = async ({ userId, type, message, device = null }) => {
   try {
-    console.log("[ACTIVITY CREATE ATTEMPT]", {
-      type,
-      userId: String(userId),
-      pid: process.pid,
-      time: new Date().toISOString(),
-      stack: new Error().stack,
-    });
+    // console.log("[ACTIVITY CREATE ATTEMPT]", {
+    //   type,
+    //   userId: String(userId),
+    //   pid: process.pid,
+    //   time: new Date().toISOString(),
+    //   stack: new Error().stack,
+    // });
 
     const activity = await Activity.create({
       userId,
@@ -107,11 +107,11 @@ const recordActivity = async ({ userId, type, message, device = null }) => {
       device,
     });
 
-    console.log("[ACTIVITY CREATED]", {
-      type,
-      activityId: activity._id.toString(),
-      pid: process.pid,
-    });
+    // console.log("[ACTIVITY CREATED]", {
+    //   type,
+    //   activityId: activity._id.toString(),
+    //   pid: process.pid,
+    // });
   } catch (error) {
     console.error("Помилка запису історії:", error);
   }

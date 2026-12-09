@@ -45,10 +45,24 @@ export const AuthProvider = ({ children }: any) => {
   }, []);
 
   const logout = useCallback(async () => {
-    await AsyncStorage.removeItem("token");
-    setToken(null);
-    setUser(null);
-  }, []);
+    try {
+      if (token) {
+        await fetch(`${API_URL}/api/users/logout`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "X-Device-Type": "mobile",
+          },
+        });
+      }
+    } catch (error) {
+      console.log("LOGOUT REQUEST ERROR:", error);
+    } finally {
+      await AsyncStorage.removeItem("token");
+      setToken(null);
+      setUser(null);
+    }
+  }, [token]);
 
   const fetchUser = useCallback(
     async (token: string) => {
