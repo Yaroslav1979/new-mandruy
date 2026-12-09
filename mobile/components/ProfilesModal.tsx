@@ -15,6 +15,7 @@ import { useState } from "react";
 import { API_URL } from "@/constants/api";
 import * as ImagePicker from "expo-image-picker";
 import { CloseButton } from "../components/close-btn";
+import HistoryModal from "./activities/HistoryModal";
 
 type Props = {
   visible: boolean;
@@ -31,6 +32,7 @@ export function ProfilesModal({ visible, setVisible }: Props) {
   const [nameModal, setNameModal] = useState(false);
   const [passwordModal, setPasswordModal] = useState(false);
   const [avatarModal, setAvatarModal] = useState(false);
+  const [historyModal, setHistoryModal] = useState(false);
 
   const [newName, setNewName] = useState("");
 
@@ -252,6 +254,16 @@ export function ProfilesModal({ visible, setVisible }: Props) {
               <Text style={styles.optionText}>Обрані місця</Text>
             </Pressable>
 
+            <Pressable
+              style={styles.optionBtn}
+              onPress={() => {
+                setVisible(false);
+                setHistoryModal(true);
+              }}
+            >
+              <Text style={styles.optionText}>Історія активності</Text>
+            </Pressable>
+
             <Pressable style={styles.button} onPress={handleLogout}>
               <Text style={styles.textBtn}>Вийти</Text>
             </Pressable>
@@ -397,6 +409,10 @@ export function ProfilesModal({ visible, setVisible }: Props) {
           </View>
         </Modal>
       </Modal>
+      <HistoryModal
+        visible={historyModal}
+        onClose={() => setHistoryModal(false)}
+      />
     </>
   );
 }
