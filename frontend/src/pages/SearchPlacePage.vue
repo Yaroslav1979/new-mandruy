@@ -2,36 +2,16 @@
   <div class="head">
     <HeaderAllPages @openAddModal="openAddModal" @edit-place="openEditModal" />
   </div>
-  <main class="place-page">
-    <div
-      v-if="isModalOpen"
-      class="modal-overlay"
-      @click.self="isModalOpen = false"
-    >
-      <div class="modal-content">
-        <template v-if="!isSuccess">
-          <AddPlaceForm
-            :place-to-edit="editingPlace"
-            @added="handleNewPlace"
-            @updated="handlePlaceUpdated"
-            @close="closeModal"
-          />
-        </template>
 
-        <template v-else>
-          <div class="success-message">
-            <p>
-              {{
-                editingPlace
-                  ? "Зміни успішно збережено!"
-                  : "Місце успішно надіслано адміністратору на погодження. Очікуйте на повідомлення про результат"
-              }}
-            </p>
-            <button @click="closeModal">Добре</button>
-          </div>
-        </template>
-      </div>
-    </div>
+  <main class="place-page">
+    <PlaceFormModal
+      :visible="isModalOpen"
+      :place-to-edit="editingPlace"
+      @close="closeModal"
+      @added="handleNewPlace"
+      @updated="handlePlaceUpdated"
+    />
+
     <SectionWithHeaderSpacer>
       <PlacesFilterForm class="places-filter" @submit="filter" />
 
@@ -77,7 +57,7 @@
 
 <script>
 import SectionWithHeaderSpacer from "../components/shared/SectionWithHeaderSpacer";
-import AddPlaceForm from "../components/shared/AddPlaceForm.vue";
+import PlaceFormModal from "../components/shared/PlaceFormModal.vue";
 import HeaderAllPages from "../components/shared/HeaderAllPages.vue";
 import PlacesList from "../components/place/PlacesList.vue";
 import PlacesItem from "../components/place/PlacesItem.vue";
@@ -90,7 +70,7 @@ export default {
   components: {
     HeaderAllPages,
     SectionWithHeaderSpacer,
-    AddPlaceForm,
+    PlaceFormModal,
     PlacesList,
     PlacesItem,
     PlacesFilterForm,
@@ -99,16 +79,13 @@ export default {
   data() {
     return {
       places: [],
+
       isModalOpen: false,
-      isSuccess: false,
       editingPlace: null,
 
       displayedCount: 10,
 
-      // ID місць, які користувач додав до обраного
       favoriteIds: [],
-
-      // ID місць, для яких зараз виконується запит
       favoriteRequests: [],
 
       filters: {
@@ -309,17 +286,17 @@ export default {
 
     openAddModal() {
       this.editingPlace = null;
-      this.isSuccess = false;
       this.isModalOpen = true;
     },
 
     openEditModal(place) {
       this.editingPlace = { ...place };
-      this.isSuccess = false;
       this.isModalOpen = true;
     },
 
     handlePlaceUpdated(updatedPlace) {
+      if (!updatedPlace?._id) return;
+
       const index = this.places.findIndex(
         (place) => place._id === updatedPlace._id,
       );
@@ -327,8 +304,6 @@ export default {
       if (index !== -1) {
         this.places.splice(index, 1, updatedPlace);
       }
-
-      this.closeModal();
     },
 
     // =========================
@@ -336,18 +311,19 @@ export default {
     // =========================
 
     handleNewPlace(response) {
-      const newPlace = response.place || response;
+      const newPlace = response?.place || response;
 
       if (newPlace?._id) {
         this.places.unshift(newPlace);
       }
-
-      this.isSuccess = true;
     },
+
+    // =========================
+    // ЗАКРИТТЯ МОДАЛЬНОГО ВІКНА
+    // =========================
 
     closeModal() {
       this.isModalOpen = false;
-      this.isSuccess = false;
       this.editingPlace = null;
     },
   },
@@ -358,6 +334,7 @@ export default {
 .head {
   background-color: #111;
 }
+
 .place-page {
   &__content {
     display: flex;
@@ -379,66 +356,19 @@ export default {
 
     &__button {
       padding: 12px 30px;
-
       border: none;
       border-radius: 6px;
-
       background-color: #111;
       color: #fff;
-
       font-family: e-Ukraine, sans-serif;
       font-size: 16px;
-
       cursor: pointer;
-
       transition: opacity 0.2s;
 
       &:hover {
         opacity: 0.8;
       }
     }
-  }
-
-  .modal-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background: rgba(0, 0, 0, 0.5);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 999;
-    padding: 1rem;
-    box-sizing: border-box;
-  }
-
-  .modal-content {
-    background: #fff;
-    padding: 2rem;
-    border-radius: 16px;
-    max-width: 1300px;
-    width: 100%;
-    box-sizing: border-box;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
-    overflow-y: auto;
-    max-height: 90vh;
-  }
-  .success-message {
-    text-align: center;
-    font-family: e-Ukraine, sans-serif;
-    font-size: 18px;
-  }
-
-  .success-message button {
-    margin-top: 20px;
-    padding: 12px 24px;
-    background-color: black;
-    color: white;
-    border-radius: 5px;
-    border: none;
-    cursor: pointer;
   }
 }
 </style>

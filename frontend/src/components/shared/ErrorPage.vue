@@ -1,7 +1,9 @@
 <template>
-  <section class="error">
-    <h1 class="error__title">Page not found</h1>
-  </section>
+  <main class="error-page">
+    <h1>404</h1>
+    <p>Сторінку не знайдено</p>
+    <router-link to="/">На головну</router-link>
+  </main>
 </template>
 
 <script>

@@ -9,31 +9,14 @@
   </div>
 
   <main class="place-page">
-    <div v-if="isModalOpen" class="modal-overlay" @click.self="closeModal">
-      <div class="modal-content">
-        <template v-if="!isSuccess">
-          <AddPlaceForm
-            :place-to-edit="editingPlace"
-            @added="handleNewPlace"
-            @updated="handlePlaceUpdated"
-            @close="closeModal"
-          />
-        </template>
+    <PlaceFormModal
+      :visible="isModalOpen"
+      :place-to-edit="editingPlace"
+      @close="closeModal"
+      @added="handleNewPlace"
+      @updated="handlePlaceUpdated"
+    />
 
-        <template v-else>
-          <div class="success-message">
-            <p>
-              {{
-                editingPlace
-                  ? "Зміни успішно збережено!"
-                  : "Місце успішно надіслано адміністратору на погодження. Очікуйте наповідомлення про результат"
-              }}
-            </p>
-            <button @click="closeModal">Добре</button>
-          </div>
-        </template>
-      </div>
-    </div>
     <SectionWithHeaderSpacer>
       <Container>
         <p v-if="isChangesPreview" class="changes-preview-label">
@@ -70,7 +53,7 @@ import SectionWithHeaderSpacer from "../components/shared/SectionWithHeaderSpace
 import PlaceMainInfo from "../components/place/PlaceMainInfo.vue";
 import HeaderAllPages from "../components/shared/HeaderAllPages.vue";
 import ReviewsAll from "../components/reviews/index.vue";
-import AddPlaceForm from "../components/shared/AddPlaceForm.vue";
+import PlaceFormModal from "../components/shared/PlaceFormModal.vue";
 import axiosInstance from "../utils/axios.js";
 
 export default {
@@ -81,13 +64,12 @@ export default {
     HeaderAllPages,
     ReviewsAll,
     SectionWithHeaderSpacer,
-    AddPlaceForm,
+    PlaceFormModal,
   },
   data() {
     return {
       place: null,
       editingPlace: null,
-      isSuccess: false,
       reviewsList: [], // оголошено для відгуків
       isModalOpen: false, // ДЛЯ МОДАЛКИ
       isChangesPreview: false,
@@ -154,17 +136,6 @@ export default {
   },
 
   methods: {
-    // async fetchReviews() {
-    //   try {
-    //     console.log("Подія review-added отримана!🔄 Оновлення відгуків...");
-    //     const { id } = this.$route.params;
-    //     const { data: reviewsData } = await getReviewsByPlaceId(id);
-    //     this.reviewsList = reviewsData;
-    //   } catch (err) {
-    //     console.error("❌ Помилка при оновленні відгуків:", err);
-    //   }
-    // },
-
     async fetchReviews() {
       try {
         console.log(
@@ -187,29 +158,31 @@ export default {
       }
     },
 
+    // Відкриття форми додавання нового місця
+    openAddModal() {
+      this.editingPlace = null;
+      this.isModalOpen = true;
+    },
+
     // Відкриття форми редагування вибраного місця
     handleEditPlace(place) {
       this.editingPlace = place;
-      this.isSuccess = false;
       this.isModalOpen = true;
     },
 
     // Успішне додавання нового місця
     async handleNewPlace() {
-      await this.fetchApprovedPlaces();
-      this.isSuccess = true;
+      // За потреби тут можна виконати додаткові дії після додавання.
     },
 
     // Успішне редагування місця
     async handlePlaceUpdated() {
-      await this.fetchApprovedPlaces();
-      this.isSuccess = true;
+      // За потреби тут можна виконати додаткові дії після редагування.
     },
 
     // Закриття модального вікна
     closeModal() {
       this.isModalOpen = false;
-      this.isSuccess = false;
       this.editingPlace = null;
     },
   },
@@ -234,48 +207,6 @@ export default {
     flex: 0 0 30%;
   }
 
-  .modal-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background: rgba(0, 0, 0, 0.5);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 999;
-    padding: 1rem;
-    box-sizing: border-box;
-  }
-
-  .modal-content {
-    background: #fff;
-    padding: 2rem;
-    border-radius: 16px;
-    max-width: 1300px;
-    width: 100%;
-    box-sizing: border-box;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
-    overflow-y: auto;
-    max-height: 90vh;
-  }
-
-  .success-message {
-    text-align: center;
-    font-family: e-Ukraine, sans-serif;
-    font-size: 18px;
-  }
-
-  .success-message button {
-    margin-top: 20px;
-    padding: 12px 24px;
-    background-color: black;
-    color: white;
-    border-radius: 5px;
-    border: none;
-    cursor: pointer;
-  }
   .changes-preview-label {
     padding: 12px 16px;
     margin-bottom: 20px;
@@ -318,10 +249,6 @@ export default {
       width: 100%;
       max-width: 100%;
     }
-  }
-
-  .modal-content {
-    padding: 1rem;
   }
 }
 </style>
