@@ -6,7 +6,7 @@ import PlacePage from "./pages/PlacePage.vue";
 import MapPage from "./pages/MapPage.vue";
 import SearchPlacePage from "./pages/SearchPlacePage.vue";
 import ContactPage from "./pages/ContactPage.vue";
-import ErrorPage from "./pages/ErrorPage.vue";
+import ErrorPage from "./components/shared/ErrorPage.vue";
 import LoginPage from "./pages/LoginPage.vue";
 import RegistrationPage from "./pages/RegistrationPage.vue";
 import RecoveryPasswordPage from "./pages/RecoveryPasswordPage.vue";
