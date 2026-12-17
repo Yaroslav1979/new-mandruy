@@ -19,10 +19,10 @@
 </template>
 
 <script>
-import MainHeader from "../components/shared/MainHeader";
+import MainHeader from "../components/shared/MainHeader.vue";
 import PlaceFormModal from "../components/shared/PlaceFormModal.vue";
 import AboutService from "../components/shared/AboutService.vue";
-import SectionWithHeaderSpacer from "../components/shared/SectionWithHeaderSpacer";
+import SectionWithHeaderSpacer from "../components/shared/SectionWithHeaderSpacer.vue";
 import MainQuastions from "../components/questions/MainQuastions.vue";
 
 export default {

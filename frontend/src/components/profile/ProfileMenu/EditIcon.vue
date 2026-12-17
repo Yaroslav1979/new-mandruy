@@ -3,7 +3,7 @@
 </template>
 
 <script setup>
-import pencilIcon from "../../assets/svg/pencilEdit.svg";
+import pencilIcon from "../../../assets/svg/pencilEdit.svg";
 </script>
 
 <style scoped>

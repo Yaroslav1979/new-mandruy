@@ -170,7 +170,7 @@
 
 <script>
 import LogoType from "./LogoType";
-import ProfileModal from "../auth/ProfileModal.vue";
+import ProfileModal from "../profile/ProfileModal.vue";
 
 export default {
   name: "HeaderAllPages",

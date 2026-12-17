@@ -54,7 +54,7 @@
 <script>
 import Form from "../../form";
 import CustomInput from "../../shared/CustomInput";
-import Button from "../../shared/mainButton.vue";
+import Button from "../../shared/MainButton.vue";
 import AuthContainer from "../AuthContainer.vue";
 import MainTitle from "../../shared/MainTitle";
 import SuccessModal from "../../shared/SuccessModal.vue";

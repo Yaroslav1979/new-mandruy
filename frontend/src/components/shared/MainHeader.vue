@@ -40,6 +40,7 @@
 <script>
 import HeaderAllPages from "./HeaderAllPages";
 import backgrounds from "../../utils/backgrounds.js";
+
 export default {
   name: "MainHeader",
   components: {

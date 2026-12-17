@@ -120,13 +120,12 @@
 <script>
 import axiosInstance from "../utils/axios.js";
 import SectionWithHeaderSpacer from "../components/shared/SectionWithHeaderSpacer";
-import Button from "../components/shared/mainButton.vue";
+import Button from "../components/shared/MainButton.vue";
 import HeaderAllPages from "../components/shared/HeaderAllPages.vue";
 import PlacesList from "../components/place/PlacesList.vue";
 import PlacesItem from "../components/place/PlacesItem.vue";
 import SuccessModal from "../components/shared/SuccessModal.vue";
 import AddPlaceForm from "../components/shared/AddPlaceForm.vue";
-// import axios from "axios";
 
 export default {
   name: "AdminPage",

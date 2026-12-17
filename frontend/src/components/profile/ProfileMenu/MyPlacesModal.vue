@@ -46,8 +46,8 @@
 </template>
 
 <script>
-import axiosInstance from "../../utils/axios.js";
-import PlacesItem from "../place/PlacesItem.vue";
+import axiosInstance from "../../../utils/axios.js";
+import PlacesItem from "../../place/PlacesItem.vue";
 
 export default {
   name: "MyPlacesModal",

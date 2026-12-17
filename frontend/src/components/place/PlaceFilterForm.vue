@@ -48,7 +48,7 @@
 <script>
 import CustomInput from "../shared/CustomInput.vue";
 import CustomSelect from "../shared/CustomSelect.vue";
-import SubmitButon from "../shared/mainButton.vue";
+import SubmitButon from "../shared/MainButton.vue";
 import { isRequired } from "../../utils/validationRules";
 
 export default {

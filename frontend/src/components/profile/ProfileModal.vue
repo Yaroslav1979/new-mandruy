@@ -49,6 +49,10 @@
           <span>Історія активності</span>
         </div>
 
+        <div class="profile-item" @click="showNotificationModal = true">
+          <span>Сповіщення</span>
+        </div>
+
         <button class="logout-btn" @click="logoutAndClose">
           Вихід з акаунту
         </button>
@@ -89,6 +93,11 @@
           @close="showHistoryModal = false"
         />
 
+        <NotificationModal
+          v-if="showNotificationModal"
+          @close="showNotificationModal = false"
+        />
+
         <SuccessModal
           v-if="showSuccessModal"
           :message="successMessage"
@@ -101,16 +110,17 @@
 
 <script>
 import Title from "../shared/MainTitle.vue";
-import Container from "./AuthContainer.vue";
-import EditAvatarModal from "./EditAvatarModal.vue";
-import EditNameModal from "./EditNameModal.vue";
-import EditPasswordModal from "./EditPasswordModal.vue";
-import EditIcon from "./EditIcon.vue";
+import Container from "../auth/AuthContainer.vue";
+import EditAvatarModal from "../profile/ProfileMenu/EditAvatarModal.vue";
+import EditNameModal from "../profile/ProfileMenu/EditNameModal.vue";
+import EditPasswordModal from "../profile/ProfileMenu/EditPasswordModal.vue";
+import EditIcon from "../profile/ProfileMenu/EditIcon.vue";
 import SuccessModal from "../shared/SuccessModal.vue";
 
-import MyPlacesModal from "../profile/MyPlacesModal.vue";
-import FavoritesModal from "../profile/FavoritesModal.vue";
-import HistoryModal from "../profile/HistoryModal.vue";
+import MyPlacesModal from "../profile/ProfileMenu/MyPlacesModal.vue";
+import FavoritesModal from "../profile/ProfileMenu/FavoritesModal.vue";
+import HistoryModal from "../profile/ProfileMenu/HistoryModal.vue";
+import NotificationModal from "../profile/ProfileMenu/NotificationModal.vue";
 
 export default {
   name: "ProfileModal",
@@ -130,6 +140,7 @@ export default {
     HistoryModal,
     Title,
     Container,
+    NotificationModal,
   },
 
   data() {
@@ -141,6 +152,7 @@ export default {
       showFavoritesModal: false,
       showHistoryModal: false,
       showSuccessModal: false,
+      showNotificationModal: false,
       successMessage: "",
     };
   },

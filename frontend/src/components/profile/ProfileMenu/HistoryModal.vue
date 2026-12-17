@@ -71,7 +71,7 @@
 </template>
 
 <script>
-import axiosInstance from "../../utils/axios.js";
+import axiosInstance from "../../../utils/axios.js";
 
 export default {
   name: "HistoryModal",

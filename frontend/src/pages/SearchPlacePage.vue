@@ -56,7 +56,7 @@
 </template>
 
 <script>
-import SectionWithHeaderSpacer from "../components/shared/SectionWithHeaderSpacer";
+import SectionWithHeaderSpacer from "../components/shared/SectionWithHeaderSpacer.vue";
 import PlaceFormModal from "../components/shared/PlaceFormModal.vue";
 import HeaderAllPages from "../components/shared/HeaderAllPages.vue";
 import PlacesList from "../components/place/PlacesList.vue";

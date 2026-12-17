@@ -151,9 +151,9 @@ import CustomInput from "./CustomInput.vue";
 import CustomTextArea from "./CustomTextArea.vue";
 import CategoriesList from "../categories/CategoriesList.vue";
 import SuccessModal from "./SuccessModal.vue";
-import AddCoordinate from "./add.Coordinate.vue";
+import AddCoordinate from "../shared/AddCoordinate.vue";
 import categories from "../categories/categories.js";
-import SubmitButon from "./mainButton.vue";
+import SubmitButon from "../shared/MainButton.vue";
 
 export default {
   name: "AddPlaceForm",

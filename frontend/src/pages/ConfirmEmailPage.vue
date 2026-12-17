@@ -50,14 +50,13 @@ export default {
   z-index: 1000;
 
   &__content {
-  background: #fff;
-  width: 450px;
-  height: auto;
-  max-height: 90vh;
-  padding: 24px;
-  border-radius: 12px;
-  overflow-y: auto;
+    background: #fff;
+    width: 450px;
+    height: auto;
+    max-height: 90vh;
+    padding: 24px;
+    border-radius: 12px;
+    overflow-y: auto;
+  }
 }
-}
-
 </style>
