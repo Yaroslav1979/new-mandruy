@@ -1,13 +1,13 @@
 <template>
-    <section class="auth-section">
-        <slot></slot>
-    </section>
+  <section class="auth-section">
+    <slot></slot>
+  </section>
 </template>
 
 <script>
-    export default {
-        name: 'AuthSection',
-    }
+export default {
+  name: "AuthSection",
+};
 </script>
 
 <style lang="scss" scoped>
@@ -17,14 +17,14 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: url('../../../src/assets/synevir.jpg')no-repeat;
+  background: url("../../../src/assets/synevir.jpg") no-repeat;
   background-size: cover;
   background-position: center;
   min-height: calc(100vh - 30px);
   z-index: 1;
 
   &::before {
-    content: '';
+    content: "";
     position: absolute;
     top: 0;
     left: 0;

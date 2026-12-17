@@ -1,16 +1,30 @@
 <template>
   <div class="modal-overlay">
     <div class="modal">
-      <Title> Зміна імені/ніку: </Title>
+      <Title> Зміна паролю: </Title>
       <CustomInput
-        v-model="newName"
-        type="string"
-        placeholder="Введіть нове ім'я"
-        @blur="validateField('newName')"
+        v-model="password"
+        type="password"
+        placeholder="Введіть поточний пароль"
+        @blur="validateField('password')"
         class="registration__input"
       />
-      <p v-if="errors.newName" class="error-msg">{{ errors.newName }}</p>
-      <Button class="registration__btn" @click="submit"> Змінити ім'я </Button>
+      <p v-if="errors.password" class="error-msg">{{ errors.password }}</p>
+
+      <CustomInput
+        v-model="newPassword"
+        type="password"
+        placeholder="Введіть новий пароль"
+        @blur="validateField('newPassword')"
+        class="registration__input"
+      />
+      <p v-if="errors.newPassword" class="error-msg">
+        {{ errors.newPassword }}
+      </p>
+
+      <Button class="registration__btn" @click="submit">
+        Змінити пароль
+      </Button>
 
       <button @click="$emit('close')">Скасувати</button>
     </div>
@@ -18,13 +32,16 @@
 </template>
 
 <script>
-import { isRequired, charLimit } from "../../utils/validationRules.js";
-import CustomInput from "../shared/CustomInput.vue";
-import Button from "../shared/mainButton.vue";
-import Title from "../shared/MainTitle.vue";
+import {
+  isRequired,
+  passwordValidation,
+} from "../../../utils/validationRules.js";
+import CustomInput from "../../shared/CustomInput.vue";
+import Button from "../../shared/MainButton.vue";
+import Title from "../../shared/MainTitle.vue";
 
 export default {
-  name: "EditName",
+  name: "EditPassword",
   components: {
     CustomInput,
     Button,
@@ -32,7 +49,8 @@ export default {
   },
   data() {
     return {
-      newName: "",
+      password: "",
+      newPassword: "",
       errors: {},
     };
   },
@@ -40,15 +58,17 @@ export default {
     validateField(field) {
       let rules = [];
 
-      if (field === "newName") {
-        rules = [isRequired, charLimit(20)];
+      if (field === "password") {
+        rules = [isRequired, passwordValidation];
+      } else if (field === "newPassword") {
+        rules = [isRequired, passwordValidation];
       }
 
       for (const rule of rules) {
         const { hasPassed, message } = rule(this[field]);
         if (!hasPassed) {
           this.errors[field] = message;
-          // this.$set(this.errors, field,  message;
+          // this.$set(this.errors, field, message);
           return false;
         }
       }
@@ -57,7 +77,7 @@ export default {
       return true;
     },
     validateForm() {
-      const fields = ["newName"];
+      const fields = ["password", "newPassword"];
       let isValid = true;
       fields.forEach((field) => {
         if (!this.validateField(field)) {
@@ -70,15 +90,16 @@ export default {
       if (!this.validateForm()) return;
 
       try {
-        //----
-        await this.$store.dispatch("auth/changeName", {
-          name: this.newName,
+        //------------------------------
+        await this.$store.dispatch("auth/changePassword", {
+          password: this.password,
+          newPassword: this.newPassword,
         });
-        this.errors = {};
-        //----
+        //--------------------------
+
         this.$emit("success");
       } catch (err) {
-        this.errors.name = "Помилка";
+        this.errors.password = "Неправильний пароль або інша помилка";
       }
     },
   },
