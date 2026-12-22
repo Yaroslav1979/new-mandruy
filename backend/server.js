@@ -5,6 +5,7 @@ const path = require("path");
 const connectToMongo = require("./db");
 const placesRoutes = require("./routes/places"); // імпорт маршрутів
 const authRoutes = require("./routes/auth");
+const notificationRoutes = require("./routes/notifications");
 
 const app = express();
 app.use(cors());
@@ -14,6 +15,7 @@ app.use(express.json());
 app.use("/api/places", placesRoutes);
 app.use("/api/users", authRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/notifications", notificationRoutes);
 
 const fs = require("fs");
 const uploadDir = path.join(__dirname, "uploads");

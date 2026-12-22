@@ -1,5 +1,5 @@
 <template>
-  <div class="header-top">
+  <div class="header-top" ref="menuContainer">
     <LogoType />
 
     <!-- Десктопна навігація -->
@@ -91,7 +91,7 @@
       </button>
     </div>
 
-    <!-- Мобільне меню -->
+    <!-- Мобільне і планшетне меню -->
     <div v-if="showMenu" class="header-top__mobile-menu">
       <router-link
         v-if="isAdmin"
@@ -219,6 +219,24 @@ export default {
       this.showProfileModal = false;
       this.$emit("edit-place", place);
     },
+
+    handleClickOutside(event) {
+      if (
+        this.showMenu &&
+        this.$refs.menuContainer &&
+        !this.$refs.menuContainer.contains(event.target)
+      ) {
+        this.showMenu = false;
+      }
+    },
+  },
+
+  mounted() {
+    document.addEventListener("click", this.handleClickOutside);
+  },
+
+  beforeUnmount() {
+    document.removeEventListener("click", this.handleClickOutside);
   },
 };
 </script>

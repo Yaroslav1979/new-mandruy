@@ -16,6 +16,7 @@ import { API_URL } from "@/constants/api";
 import * as ImagePicker from "expo-image-picker";
 import { CloseButton } from "../components/close-btn";
 import HistoryModal from "./activities/HistoryModal";
+import NotificationsModal from "./activities/NotificationsModal";
 
 type Props = {
   visible: boolean;
@@ -33,6 +34,7 @@ export function ProfilesModal({ visible, setVisible }: Props) {
   const [passwordModal, setPasswordModal] = useState(false);
   const [avatarModal, setAvatarModal] = useState(false);
   const [historyModal, setHistoryModal] = useState(false);
+  const [notificationsModal, setNotificationsModal] = useState(false);
 
   const [newName, setNewName] = useState("");
 
@@ -264,6 +266,16 @@ export function ProfilesModal({ visible, setVisible }: Props) {
               <Text style={styles.optionText}>Історія активності</Text>
             </Pressable>
 
+            <Pressable
+              style={styles.optionBtn}
+              onPress={() => {
+                setVisible(false);
+                setNotificationsModal(true);
+              }}
+            >
+              <Text style={styles.optionText}>Сповіщення</Text>
+            </Pressable>
+
             <Pressable style={styles.button} onPress={handleLogout}>
               <Text style={styles.textBtn}>Вийти</Text>
             </Pressable>
@@ -412,6 +424,10 @@ export function ProfilesModal({ visible, setVisible }: Props) {
       <HistoryModal
         visible={historyModal}
         onClose={() => setHistoryModal(false)}
+      />
+      <NotificationsModal
+        visible={notificationsModal}
+        onClose={() => setNotificationsModal(false)}
       />
     </>
   );
