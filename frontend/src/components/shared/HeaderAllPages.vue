@@ -4,44 +4,43 @@
 
     <!-- Десктопна навігація -->
     <div class="header-top__desktop">
-      <router-link
-        v-if="isAdmin"
-        :to="{ name: 'admin' }"
-        class="header-top__nav"
-      >
-        Для адміна
-      </router-link>
+      <div class="header-top__nav-block">
+        <router-link
+          v-if="isAdmin"
+          :to="{ name: 'admin' }"
+          class="header-top__nav"
+        >
+          Для адміна
+        </router-link>
 
-      <router-link :to="{ name: 'home' }" class="header-top__nav">
-        Про сервіс
-      </router-link>
+        <router-link :to="{ name: 'home' }" class="header-top__nav">
+          Про сервіс
+        </router-link>
 
-      <router-link :to="{ name: 'SearchPlacePage' }" class="header-top__nav">
-        Пошук місць
-      </router-link>
+        <router-link :to="{ name: 'SearchPlacePage' }" class="header-top__nav">
+          Пошук місць
+        </router-link>
 
-      <router-link :to="{ name: 'MapPage' }" class="header-top__nav">
-        Мапа
-      </router-link>
+        <router-link :to="{ name: 'MapPage' }" class="header-top__nav">
+          Мапа
+        </router-link>
 
-      <router-link :to="{ name: 'ContactPage' }" class="header-top__nav">
-        Контакти
-      </router-link>
+        <router-link :to="{ name: 'ContactPage' }" class="header-top__nav">
+          Контакти
+        </router-link>
+      </div>
 
-      <div v-if="!isAuthenticated" class="header-top__block">
+      <div v-if="!isAuthenticated" class="header-top__controls">
         <router-link
           :to="{ name: 'registration-page' }"
-          class="header-top__block-login"
+          class="header-top__login"
         >
           Реєстрація
         </router-link>
 
-        /
+        <span>/</span>
 
-        <router-link
-          :to="{ name: 'login-page' }"
-          class="header-top__block-login"
-        >
+        <router-link :to="{ name: 'login-page' }" class="header-top__login">
           Вхід
         </router-link>
       </div>
@@ -56,6 +55,16 @@
         @click="$emit('openAddModal')"
       >
         Додати місце
+      </button>
+
+      <!-- Кнопка бургеру -->
+      <button
+        class="header-top__burger"
+        @click="showMenu = !showMenu"
+        :aria-expanded="showMenu"
+        aria-label="Відкрити меню"
+      >
+        <img src="../../../src/assets/png/burger-menu-67.png" alt="Меню" />
       </button>
 
       <!-- Аватар авторизованого користувача -->
@@ -79,16 +88,6 @@
           @edit-place="handleEditPlace"
         />
       </div>
-
-      <!-- Кнопка бургеру -->
-      <button
-        class="header-top__burger"
-        @click="showMenu = !showMenu"
-        :aria-expanded="showMenu"
-        aria-label="Відкрити меню"
-      >
-        <img src="../../../src/assets/png/burger-menu-67.png" alt="Меню" />
-      </button>
     </div>
 
     <!-- Мобільне і планшетне меню -->
@@ -248,7 +247,9 @@ export default {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 30px;
   padding: 16px clamp(20px, 3.5vw, 50px);
+
   background: #212126;
   position: relative;
   z-index: 1000;
@@ -270,11 +271,11 @@ export default {
     line-height: 150%;
     font-family: e-Ukraine, sans-serif;
     text-decoration: none;
-
+    padding: 0 clamp(10px, 1vw, 8px);
     border-radius: 30px;
-    border: 1px solid #fafafa;
-    box-shadow: 0px 4px 99px 0px #454753;
-    background: transparent;
+    border: 1.5px solid #fafafa;
+    box-shadow: 0px 4px 99px 0px #a7a7ad;
+    background-color: #444;
     cursor: pointer;
 
     &:hover {
@@ -284,33 +285,35 @@ export default {
     }
   }
 
-  &__block {
-    display: flex;
-    gap: clamp(8px, 1.2vw, 16px);
-    align-items: center;
-    color: #fafafa;
+  &__login {
+    color: #fff;
+    font-family: e-Ukraine, sans-serif;
+    text-transform: uppercase;
+    font-weight: 600;
+    font-size: clamp(10px, 1vw, 14px);
 
-    &-login {
-      color: #fafafa;
-      font-family: e-Ukraine, sans-serif;
-      text-transform: uppercase;
-      font-weight: 600;
-      font-size: clamp(10px, 1vw, 14px);
-
-      &:hover {
-        color: bisque;
-        opacity: 80%;
-      }
+    &:hover {
+      color: bisque;
+      opacity: 80%;
     }
   }
 }
 
-// Десктопна навігація
 .header-top > .header-top__desktop {
   display: flex;
-  gap: clamp(15px, 3vw, 80px);
-  justify-content: center;
+  flex: 1;
+  justify-content: flex-end;
   align-items: center;
+  gap: clamp(20px, 3vw, 60px);
+  margin-right: 20px;
+}
+
+.header-top__nav-block {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: clamp(12px, 1.8vw, 24px);
+  margin-left: auto;
 }
 
 // Спільний блок кнопки додавання місця та аватара
@@ -321,7 +324,9 @@ export default {
   gap: 16px;
   flex-shrink: 0;
 }
-
+span {
+  color: #fff;
+}
 // Аватар
 .header-top__user {
   display: flex;
@@ -347,12 +352,17 @@ export default {
 
 // Кнопка додавання місця
 .header-top__add {
-  border-radius: 8px;
-  border-color: #fafafa;
+  border: 1.5px solid #fafafa;
+  border-radius: 30px;
+  box-shadow: 0px 4px 99px 0px #a7a7ad;
   font-family: e-Ukraine, sans-serif;
   font-size: clamp(10px, 1vw, 14px);
   font-weight: 500;
-  padding: clamp(7px, 0.8vw, 12px) clamp(6px, 0.7vw, 8px);
+  width: clamp(90px, 9vw, 140px);
+  height: clamp(40px, 3.5vw, 52px);
+  padding: 0 clamp(10px, 1vw, 8px);
+  background-color: #6b76ff;
+  color: white;
   cursor: pointer;
 
   &:hover {
@@ -426,6 +436,7 @@ export default {
     display: flex;
     align-items: center;
     justify-content: center;
+    margin-right: 10px;
   }
 
   // Випадаюче меню

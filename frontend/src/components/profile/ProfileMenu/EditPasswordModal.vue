@@ -1,6 +1,11 @@
 <template>
   <div class="modal-overlay">
     <div class="modal">
+      <div>
+        <button class="close-btn" @click="$emit('close')" :disabled="loading">
+          ×
+        </button>
+      </div>
       <Title> Зміна паролю: </Title>
       <CustomInput
         v-model="password"
@@ -26,7 +31,7 @@
         Змінити пароль
       </Button>
 
-      <button @click="$emit('close')">Скасувати</button>
+      <!-- <button @click="$emit('close')">Скасувати</button> -->
     </div>
   </div>
 </template>
@@ -145,5 +150,15 @@ export default {
   border-radius: 12px;
   margin-top: 15px;
   width: 100%;
+}
+
+.close-btn {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  border: none;
+  background: transparent;
+  font-size: 28px;
+  cursor: pointer;
 }
 </style>
