@@ -98,7 +98,7 @@ import {
   getNotifications,
   markNotificationAsRead,
   markAllNotificationsAsRead,
-} from "../../../services/places.service";
+} from "../../../services/notification.service";
 
 export default {
   name: "NotificationModal",

@@ -11,7 +11,7 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { useAuth } from "@/context/AuthContext";
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { API_URL } from "@/constants/api";
 import * as ImagePicker from "expo-image-picker";
 import { CloseButton } from "../components/close-btn";
@@ -160,6 +160,44 @@ export function ProfilesModal({ visible, setVisible }: Props) {
     }
   };
 
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  // Отримання кількості непрочитаних сповіщень
+  const fetchUnreadCount = useCallback(async () => {
+    if (!token) {
+      setUnreadCount(0);
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        `${API_URL}/api/notifications/unread-count`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Помилка отримання сповіщень");
+      }
+
+      setUnreadCount(Number(data.unreadCount) || 0);
+    } catch (error) {
+      console.log("UNREAD NOTIFICATIONS ERROR:", error);
+    }
+  }, [token]);
+
+  // Оновлення лічильника при відкритті профілю
+  useEffect(() => {
+    if (visible) {
+      fetchUnreadCount();
+    }
+  }, [visible, fetchUnreadCount]);
+
   // Зміна пароля
   const changePassword = async () => {
     const res = await fetch(`${API_URL}/api/auth/change-password`, {
@@ -267,13 +305,22 @@ export function ProfilesModal({ visible, setVisible }: Props) {
             </Pressable>
 
             <Pressable
-              style={styles.optionBtn}
+              style={[styles.optionBtn, styles.notificationOptionBtn]}
               onPress={() => {
+                fetchUnreadCount();
                 setVisible(false);
                 setNotificationsModal(true);
               }}
             >
               <Text style={styles.optionText}>Сповіщення</Text>
+
+              {unreadCount > 0 && (
+                <View style={styles.notificationBadge}>
+                  <Text style={styles.notificationBadgeText}>
+                    {unreadCount > 99 ? "99+" : unreadCount}
+                  </Text>
+                </View>
+              )}
             </Pressable>
 
             <Pressable style={styles.button} onPress={handleLogout}>
@@ -427,7 +474,10 @@ export function ProfilesModal({ visible, setVisible }: Props) {
       />
       <NotificationsModal
         visible={notificationsModal}
-        onClose={() => setNotificationsModal(false)}
+        onClose={() => {
+          setNotificationsModal(false);
+          fetchUnreadCount();
+        }}
       />
     </>
   );
@@ -538,5 +588,29 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     padding: 15,
     overflow: "hidden",
+  },
+
+  notificationOptionBtn: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 10,
+  },
+
+  notificationBadge: {
+    minWidth: 21,
+    height: 21,
+    paddingHorizontal: 6,
+    borderRadius: 50,
+    backgroundColor: "#d6aa32",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  notificationBadgeText: {
+    color: "#fff",
+    fontSize: 11,
+    fontWeight: "600",
+    fontFamily: "Ukrainian-Regular",
   },
 });

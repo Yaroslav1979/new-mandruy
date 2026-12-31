@@ -5,8 +5,8 @@
 
       <div class="reviews__rating">
         <div>Кількість відгуків: {{ amountOfReviews }}</div>
-        <div>
-          Підсумковий рейтинг:
+        <div class="reviews__rating-stars">
+          <span>Підсумковий рейтинг:</span>
           <Rating :rating="totalRating" />
         </div>
       </div>
@@ -344,12 +344,19 @@ export default {
   &__rating {
     display: flex;
     flex-direction: column;
-    gap: clamp(5px, 0.6vw, 8px);
+    // gap: clamp(10px, 1.2vw, 16px);
     align-items: center;
     justify-content: space-between;
-
+    gap: clamp(4px, 0.5vw, 6px);
     font-size: clamp(11px, 1vw, 14px);
     text-align: center;
+
+    &-stars {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(4px, 0.6vw, 8px);
+    }
   }
 
   &__show-more {

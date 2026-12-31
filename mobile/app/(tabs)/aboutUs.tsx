@@ -47,18 +47,20 @@ export default function LoginScreen() {
                 isLandscape && styles.socialBlockLandscape,
               ]}
             >
-              <IconMail style={styles.svgSocial} />
-              <Text style={styles.socialText}>ourwebsite.com</Text>
+              <IconSite style={styles.svgSocial} />
+              <Text style={styles.socialText}>yarico.rv@gmail.com</Text>
             </Pressable>
+
             <Pressable
               style={[
                 styles.socialBlock,
                 isLandscape && styles.socialBlockLandscape,
               ]}
             >
-              <IconSite style={styles.svgSocial} />
-              <Text style={styles.socialText}>ouremail1222@gmail.com</Text>
+              <IconMail style={styles.svgSocial} />
+              <Text style={styles.socialText}>@slavik_kovtoniuk</Text>
             </Pressable>
+
             <Pressable
               style={[
                 styles.socialBlock,
@@ -66,7 +68,7 @@ export default function LoginScreen() {
               ]}
             >
               <IconTele style={styles.svgSocial} />
-              <Text style={styles.socialText}>@telegramnickname</Text>
+              <Text style={styles.socialText}>@yaroslav_rv</Text>
             </Pressable>
           </View>
           <View style={styles.txtWrapper}>
