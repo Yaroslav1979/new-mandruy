@@ -1,6 +1,12 @@
 <template>
   <div class="modal-overlay">
     <div class="modal">
+      <div>
+        <button class="close-btn" @click="$emit('close')" :disabled="loading">
+          ×
+        </button>
+      </div>
+
       <Title> Зміна імені/ніку: </Title>
       <CustomInput
         v-model="newName"
@@ -12,7 +18,7 @@
       <p v-if="errors.newName" class="error-msg">{{ errors.newName }}</p>
       <Button class="registration__btn" @click="submit"> Змінити ім'я </Button>
 
-      <button @click="$emit('close')">Скасувати</button>
+      <!-- <button @click="$emit('close')">Скасувати</button> -->
     </div>
   </div>
 </template>
@@ -124,5 +130,15 @@ export default {
   border-radius: 12px;
   margin-top: 15px;
   width: 100%;
+}
+
+.close-btn {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  border: none;
+  background: transparent;
+  font-size: 28px;
+  cursor: pointer;
 }
 </style>

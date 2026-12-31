@@ -49,8 +49,13 @@
           <span>Історія активності</span>
         </div>
 
-        <div class="profile-item" @click="showNotificationModal = true">
+        <!-- Сповіщення з лічильником -->
+        <div class="profile-item" @click="openNotificationModal">
           <span>Сповіщення</span>
+
+          <span v-if="unreadCount > 0" class="notification-badge">
+            {{ unreadCount > 99 ? "99+" : unreadCount }}
+          </span>
         </div>
 
         <button class="logout-btn" @click="logoutAndClose">
@@ -96,6 +101,7 @@
         <NotificationModal
           v-if="showNotificationModal"
           @close="showNotificationModal = false"
+          @unread-count-updated="updateUnreadCount"
         />
 
         <SuccessModal
@@ -121,6 +127,8 @@ import MyPlacesModal from "../profile/ProfileMenu/MyPlacesModal.vue";
 import FavoritesModal from "../profile/ProfileMenu/FavoritesModal.vue";
 import HistoryModal from "../profile/ProfileMenu/HistoryModal.vue";
 import NotificationModal from "../profile/ProfileMenu/NotificationModal.vue";
+
+import { getUnreadCount } from "../../services/notification.service";
 
 export default {
   name: "ProfileModal",
@@ -153,6 +161,9 @@ export default {
       showHistoryModal: false,
       showSuccessModal: false,
       showNotificationModal: false,
+
+      unreadCount: 0,
+
       successMessage: "",
     };
   },
@@ -163,7 +174,36 @@ export default {
     },
   },
 
+  created() {
+    this.fetchUnreadCount();
+  },
+
   methods: {
+    // Отримати кількість непрочитаних сповіщень
+    async fetchUnreadCount() {
+      try {
+        const response = await getUnreadCount();
+
+        this.unreadCount = response.data.unreadCount || 0;
+      } catch (error) {
+        console.error(
+          "Помилка отримання кількості непрочитаних сповіщень:",
+          error,
+        );
+      }
+    },
+
+    // Відкрити сповіщення
+    async openNotificationModal() {
+      await this.fetchUnreadCount();
+      this.showNotificationModal = true;
+    },
+
+    // Оновити лічильник після змін у NotificationModal
+    updateUnreadCount(count) {
+      this.unreadCount = count;
+    },
+
     logoutAndClose() {
       this.$emit("logout");
       this.$emit("close");
@@ -268,6 +308,24 @@ export default {
 
 .profile-item:hover {
   opacity: 0.7;
+}
+
+/* Лічильник непрочитаних сповіщень */
+.notification-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border-radius: 50px;
+  background-color: #d6aa32;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  flex-shrink: 0;
 }
 
 .logout-btn {
